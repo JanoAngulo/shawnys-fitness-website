@@ -24,8 +24,17 @@
 
   <section class="section section--ink">
     <div class="container story">
-      <div class="story__media reveal" aria-hidden="true">
-        <div class="story__photo"><span>SHAWNY</span></div>
+      <div class="story__media reveal">
+        <figure class="photo story__photo">
+          <img
+            src="/media/story.webp"
+            alt="A coach guiding a lifter through a barbell deadlift on a gym floor"
+            width="900"
+            height="1125"
+            loading="lazy"
+            decoding="async"
+          >
+        </figure>
       </div>
       <div class="story__text reveal">
         <span class="eyebrow">The story</span>
@@ -97,23 +106,6 @@
   }
   .story__photo {
     aspect-ratio: 4 / 5;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, var(--color-surface), var(--color-bg));
-    border: 1px solid var(--color-line);
-    display: grid;
-    place-items: center;
-    font-family: var(--font-logo);
-    font-weight: 800;
-    letter-spacing: 0.3em;
-    color: var(--color-faint);
-    position: relative;
-    overflow: hidden;
-  }
-  .story__photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 70% 20%, rgba(144, 255, 2, 0.12), transparent 55%);
   }
   .story__text h2 {
     margin-block: 1rem 1.5rem;

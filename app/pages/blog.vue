@@ -52,7 +52,19 @@ function subscribe() { if (email.value) { subscribed.value = true; email.value =
           <p class="lead__excerpt">{{ lead.excerpt }}</p>
           <span class="lead__more">Read the guide →</span>
         </div>
-        <div class="lead__media" aria-hidden="true"><span>12<small>wk</small></span></div>
+        <div class="lead__media">
+          <figure class="photo lead__photo">
+            <img
+              src="/media/blog-lead.webp"
+              alt="Medicine balls and dumbbells racked along a gym wall in low light"
+              width="1200"
+              height="750"
+              loading="lazy"
+              decoding="async"
+            >
+          </figure>
+          <span class="lead__weeks" aria-hidden="true">12<small>wk</small></span>
+        </div>
       </NuxtLink>
 
       <div class="filters reveal" role="tablist" aria-label="Filter articles">
@@ -108,12 +120,14 @@ function subscribe() { if (email.value) { subscribed.value = true; email.value =
 .lead__title { font-size: clamp(1.75rem, 1.2rem + 2.5vw, 3rem); margin-block: 1rem; }
 .lead__excerpt { color: var(--color-muted); font-size: var(--fs-lead); margin-bottom: 1.5rem; }
 .lead__more { color: var(--color-accent); font-weight: 600; font-family: var(--font-logo); font-size: 0.8rem; letter-spacing: 0.08em; }
-.lead__media {
-  background: linear-gradient(135deg, var(--color-accent), var(--color-lime-dim));
-  display: grid; place-items: center; min-height: 200px; color: var(--color-black);
-  font-family: var(--font-heading); font-size: clamp(4rem, 2rem + 8vw, 7rem); line-height: 1;
+.lead__media { position: relative; min-height: 200px; }
+.lead__photo { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.lead__weeks {
+  position: absolute; right: 1.25rem; bottom: 0.75rem; z-index: 2;
+  font-family: var(--font-heading); line-height: 1; color: var(--color-accent);
+  font-size: clamp(3.25rem, 2rem + 6vw, 6rem);
 }
-.lead__media small { font-size: 0.3em; }
+.lead__weeks small { font-size: 0.3em; }
 @media (min-width: 860px) { .lead { grid-template-columns: 1.4fr 0.6fr; } }
 
 /* Filters */
