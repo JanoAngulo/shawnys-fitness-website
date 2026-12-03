@@ -24,5 +24,5 @@ export default defineNuxtConfig({
       ]
     }
   },
-  modules: ['@nuxt/image', '@nuxt/ui']
+  modules: ['@nuxt/ui']
 })
