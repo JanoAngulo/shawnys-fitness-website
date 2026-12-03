@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useSeoMeta({
   title: "Success Stories — Shawny's Fitness",
-  description: "Before-and-after transformations and member stories from Shawny's Fitness in Hagonoy, Bulacan."
+  description: "Member stories and training results from Shawny's Fitness in Hagonoy, Bulacan."
 })
 
 const featured = {
@@ -19,6 +19,41 @@ const stories = [
   { name: 'Reign V.', meta: '19 · joined 2025', stat: 'First pull-up', body: 'Couldn’t do a single one in January. Did five in May. The whole room cheered — that’s the part the photos miss.' },
   { name: 'Tito Ben', meta: '54 · joined 2023', stat: '−18 kg', body: 'I came for the weight. I stayed for the people who expect me on Tuesdays.' }
 ]
+
+// Training footage, not member recordings — labelled for what it is.
+const clips = [
+  { src: '/media/video/ropes.mp4', poster: '/media/video/ropes.webp', label: 'Conditioning' },
+  { src: '/media/video/kettlebell.mp4', poster: '/media/video/kettlebell.webp', label: 'Strength' },
+  { src: '/media/video/lunges.mp4', poster: '/media/video/lunges.webp', label: 'Leg day' }
+]
+
+const players = new Map<string, HTMLVideoElement>()
+const playing = ref<string | null>(null)
+
+function register(src: string, el: Element | ComponentPublicInstance | null) {
+  if (el instanceof HTMLVideoElement) players.set(src, el)
+  else players.delete(src)
+}
+
+function toggle(src: string) {
+  const el = players.get(src)
+  if (!el) return
+  for (const [key, other] of players) {
+    if (key !== src) { other.pause(); other.currentTime = 0 }
+  }
+  if (el.paused) {
+    el.play()
+    playing.value = src
+  } else {
+    el.pause()
+    playing.value = null
+  }
+}
+
+onBeforeUnmount(() => {
+  for (const el of players.values()) el.pause()
+  players.clear()
+})
 </script>
 
 <template>
@@ -34,11 +69,17 @@ const stories = [
   <section class="section">
     <div class="container">
       <article class="featured reveal">
-        <div class="featured__media" aria-hidden="true">
-          <div class="featured__ba">
-            <span class="featured__tag featured__tag--before">Before</span>
-            <span class="featured__tag featured__tag--after">After</span>
-          </div>
+        <div class="featured__media">
+          <figure class="photo featured__photo">
+            <img
+              src="/media/featured.webp"
+              alt="A lifter working through a barbell split squat in a low-lit gym"
+              width="1200"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            >
+          </figure>
         </div>
         <div class="featured__text">
           <span class="featured__stat">{{ featured.stat }}</span>
@@ -68,13 +109,30 @@ const stories = [
   <section class="section video">
     <div class="container">
       <header class="block-head reveal">
-        <span class="eyebrow">In their words</span>
-        <h2>Watch the <span class="stroke">turnaround</span>.</h2>
+        <span class="eyebrow">On the floor</span>
+        <h2>Watch the <span class="stroke">work</span>.</h2>
       </header>
       <div class="video__grid">
-        <button v-for="n in 3" :key="n" class="video__card reveal" aria-label="Play video testimonial">
-          <UIcon name="i-lucide-play" class="video__play" />
-          <span class="video__label">Member story #{{ n }}</span>
+        <button
+          v-for="c in clips"
+          :key="c.src"
+          class="video__card reveal"
+          :aria-label="playing === c.src ? `Pause ${c.label} footage` : `Play ${c.label} footage`"
+          @click="toggle(c.src)"
+        >
+          <figure class="photo video__photo">
+            <video
+              :ref="el => register(c.src, el)"
+              :src="c.src"
+              :poster="c.poster"
+              muted
+              loop
+              playsinline
+              preload="none"
+            />
+          </figure>
+          <UIcon :name="playing === c.src ? 'i-lucide-pause' : 'i-lucide-play'" class="video__play" />
+          <span class="video__label">{{ c.label }}</span>
         </button>
       </div>
     </div>
@@ -96,15 +154,7 @@ const stories = [
 
 .featured { display: grid; gap: 2.5rem; align-items: center; }
 .featured__media { aspect-ratio: 16 / 11; }
-.featured__ba {
-  height: 100%; border-radius: var(--radius-lg); overflow: hidden;
-  display: grid; grid-template-columns: 1fr 1fr;
-  background: linear-gradient(135deg, var(--color-surface), var(--color-ink-900));
-  border: 1px solid var(--color-line); position: relative;
-}
-.featured__ba::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--color-accent); }
-.featured__tag { align-self: end; margin: 1rem; font-family: var(--font-logo); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
-.featured__tag--after { color: var(--color-accent); justify-self: end; }
+.featured__photo { height: 100%; }
 .featured__stat { font-family: var(--font-heading); font-size: clamp(2.5rem, 1.5rem + 4vw, 4rem); color: var(--color-accent); line-height: 1; display: block; }
 .featured__quote { font-family: var(--font-heading); text-transform: none; letter-spacing: 0; font-weight: 400; font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem); line-height: 1.25; margin-block: 1.25rem; }
 .featured__name { color: var(--color-fg); font-weight: 600; }
@@ -121,14 +171,22 @@ const stories = [
 
 .video__grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
 .video__card {
-  aspect-ratio: 16 / 10; border-radius: var(--radius-lg); cursor: pointer;
-  background: var(--color-surface); border: 1px solid var(--color-line);
+  position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius-lg); cursor: pointer;
+  background: var(--color-surface); border: 1px solid var(--color-line); padding: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
-  color: var(--color-fg); transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+  color: var(--color-fg); transition: border-color 0.2s var(--ease);
 }
-.video__card:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
-.video__play { font-size: 2.5rem; color: var(--color-accent); }
-.video__label { font-family: var(--font-logo); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+.video__card:hover { border-color: var(--color-accent); }
+.video__photo { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.video__play {
+  position: relative; z-index: 2; font-size: 2.5rem; color: var(--color-accent);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+}
+.video__label {
+  position: relative; z-index: 2;
+  font-family: var(--font-logo); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--color-fg); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
 @media (min-width: 720px) { .video__grid { grid-template-columns: repeat(3, 1fr); } }
 
 .cta-band { padding-block: clamp(3rem, 2rem + 4vw, 5rem); }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const siteLoading = useSiteLoading()
 const visible = ref(true)
 const leaving = ref(false)
 const progress = ref(0)
@@ -29,20 +30,20 @@ function finish() {
   window.setTimeout(() => {
     leaving.value = true
     // Reveal the site as the loader starts fading — the two transitions overlap.
-    document.documentElement.classList.remove('site-loading')
+    siteLoading.value = false
     window.setTimeout(() => { visible.value = false }, 700)
   }, 360)
 }
 
 onMounted(() => {
   // Hide site content until the loader leaves (no-JS users never get this class).
-  document.documentElement.classList.add('site-loading')
+  siteLoading.value = true
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (reduce) {
     progress.value = 100
     window.setTimeout(() => {
-      document.documentElement.classList.remove('site-loading')
+      siteLoading.value = false
       visible.value = false
     }, 450)
     return
@@ -75,7 +76,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   document.documentElement.style.overflow = ''
-  document.documentElement.classList.remove('site-loading')
+  siteLoading.value = false
 })
 
 watch(visible, (v) => {

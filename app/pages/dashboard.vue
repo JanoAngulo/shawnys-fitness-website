@@ -6,6 +6,14 @@ useSeoMeta({ title: "Dashboard — Shawny's Fitness", robots: 'noindex' })
 
 const active = inject<Ref<string>>('dash-active', ref('overview'))
 
+/* Demo footage only where the clip actually shows that movement — every other
+   exercise falls back to its reference photo rather than a mislabelled video. */
+const DEMO_CLIPS: Record<string, string> = {
+  curl: '/media/video/demo.mp4',
+  'kb-swing': '/media/video/kettlebell.mp4',
+  lunge: '/media/video/lunges.mp4'
+}
+
 /* ── Profile / membership ─────────────────────── */
 const profile = reactive({ name: 'Juan C.', email: 'juan@email.com', phone: '0917 555 0142' })
 const editing = ref(false)
@@ -169,8 +177,18 @@ const notifications = [
 
     <div class="ex-grid">
       <article v-for="e in library" :key="e.id" class="ex-card">
-        <button class="ex-card__thumb" aria-label="Play demo" @click="selected = e">
-          <UIcon name="i-lucide-play" />
+        <button class="ex-card__thumb" :aria-label="`Open ${e.name}`" @click="selected = e">
+          <figure class="photo ex-card__photo">
+            <img
+              :src="`/media/exercises/${e.id}.webp`"
+              alt=""
+              width="600"
+              height="450"
+              loading="lazy"
+              decoding="async"
+            >
+          </figure>
+          <UIcon :name="DEMO_CLIPS[e.id] ? 'i-lucide-play' : 'i-lucide-maximize-2'" class="ex-card__icon" />
         </button>
         <div class="ex-card__body">
           <h3 class="ex-card__name">{{ e.name }}</h3>
@@ -299,7 +317,29 @@ const notifications = [
       <div v-if="selected" class="modal" @click.self="selected = null">
         <div class="modal__box" role="dialog" aria-modal="true" :aria-label="selected.name">
           <button class="modal__close" aria-label="Close" @click="selected = null"><UIcon name="i-lucide-x" /></button>
-          <div class="modal__video" aria-hidden="true"><UIcon name="i-lucide-play" /><span>Demo</span></div>
+          <div class="modal__media">
+            <video
+              v-if="DEMO_CLIPS[selected.id]"
+              class="modal__player"
+              :src="DEMO_CLIPS[selected.id]"
+              :poster="`/media/exercises/${selected.id}.webp`"
+              controls
+              muted
+              loop
+              playsinline
+              preload="none"
+            />
+            <figure v-else class="photo modal__still">
+              <img
+                :src="`/media/exercises/${selected.id}.webp`"
+                :alt="`${selected.name} being performed in a gym`"
+                width="600"
+                height="450"
+                decoding="async"
+              >
+              <figcaption class="modal__note">Reference photo — no demo clip yet</figcaption>
+            </figure>
+          </div>
           <div class="modal__body">
             <h3 class="modal__name">{{ selected.name }}</h3>
             <div class="modal__tags">
@@ -378,8 +418,10 @@ const notifications = [
 @media (min-width: 1000px) { .ex-grid { grid-template-columns: repeat(3, 1fr); } }
 .ex-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.18s var(--ease); }
 .ex-card:hover { border-color: var(--color-accent); }
-.ex-card__thumb { aspect-ratio: 16 / 9; border: 0; cursor: pointer; background: linear-gradient(135deg, var(--color-ink-900), var(--color-surface-2)); display: grid; place-items: center; color: var(--color-accent); font-size: 1.75rem; }
-.ex-card__thumb:hover { color: var(--color-fg); }
+.ex-card__thumb { position: relative; aspect-ratio: 16 / 9; border: 0; padding: 0; cursor: pointer; background: var(--color-ink-900); display: grid; place-items: center; }
+.ex-card__photo { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.ex-card__icon { position: relative; z-index: 2; font-size: 1.75rem; color: var(--color-accent); filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7)); }
+.ex-card__thumb:hover .ex-card__icon { color: var(--color-fg); }
 .ex-card__body { padding: 1rem 1.1rem; flex: 1; }
 .ex-card__name { font-size: 1.2rem; margin-bottom: 0.6rem; }
 .ex-card__meta { display: flex; align-items: center; gap: 0.6rem; }
@@ -444,9 +486,14 @@ const notifications = [
 .modal__box { width: 100%; max-width: 460px; background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); overflow: hidden; position: relative; }
 .modal__close { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; width: 38px; height: 38px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 0; color: var(--color-fg); cursor: pointer; display: grid; place-items: center; font-size: 1.2rem; }
 .modal__close:hover { background: var(--color-accent); color: var(--color-black); }
-.modal__video { aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--color-ink-900), var(--color-surface-2)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; color: var(--color-accent); }
-.modal__video :deep(svg), .modal__video :deep(.iconify) { font-size: 2.5rem; }
-.modal__video span { font-family: var(--font-logo); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+.modal__media { position: relative; aspect-ratio: 16 / 9; background: var(--color-ink-900); }
+.modal__player { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--color-black); }
+.modal__still { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.modal__note {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0.6rem 1rem;
+  font-family: var(--font-logo); font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--color-muted); background: rgba(20, 20, 20, 0.7);
+}
 .modal__body { padding: 1.5rem; }
 .modal__name { font-size: 1.6rem; }
 .modal__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem 1.5rem; }
